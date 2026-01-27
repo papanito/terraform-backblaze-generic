@@ -1,0 +1,26 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.86.0 # Use the latest version
+    hooks:
+      - id: terraform_fmt
+      - id: terraform_validate
+      - id: terraform_docs
+      #- id: terraform_tflint
+      #- id: terraform_tfsec
+
+  # GitLab CLI CI Linting
+  - repo: local
+    hooks:
+      - id: gitlab-ci-lint
+        name: GitLab CI Lint (via glab)
+        entry: glab ci lint
+        language: system
+        files: \.gitlab-ci\.yml$
+        pass_filenames: false
