@@ -1,8 +1,7 @@
 resource "b2_bucket" "buckets" {
-  # Convert list to map using bucket_name as the unique key
-  for_each = { for b in var.buckets : b.bucket_name => b }
+  for_each = var.buckets
 
-  bucket_name = each.value.bucket_name
+  bucket_name = each.key
   bucket_type = each.value.bucket_type
   bucket_info = each.value.bucket_info
 
