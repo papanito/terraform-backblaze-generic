@@ -6,6 +6,38 @@ resource "b2_bucket" "buckets" {
   bucket_type = each.value.bucket_type
   bucket_info = each.value.bucket_info
 
+  # Logic to handle simplified encryption
+  dynamic "default_server_side_encryption" {
+    for_each = each.value.encryption_mode != null ? [1] : []
+    content {
+      algorithm = each.value.encryption_algorithm
+      mode      = each.value.encryption_mode
+    }
+  }
+
+  # Logic to map flat retention fields to nested provider blocks
+  dynamic "file_lock_configuration" {
+    for_each = each.value.lock_enabled ? [1] : []
+    content {
+      is_file_lock_enabled = true
+
+      dynamic "default_retention" {
+        for_each = each.value.retention_mode != null ? [1] : []
+        content {
+          mode = each.value.retention_mode
+
+          dynamic "period" {
+            for_each = each.value.retention_duration != null ? [1] : []
+            content {
+              duration = each.value.retention_duration
+              unit     = each.value.retention_unit
+            }
+          }
+        }
+      }
+    }
+  }
+
   dynamic "cors_rules" {
     for_each = each.value.cors_rules != null ? each.value.cors_rules : []
     content {
@@ -17,37 +49,6 @@ resource "b2_bucket" "buckets" {
       expose_headers     = cors_rules.value.expose_headers
     }
   }
-
-  dynamic "default_server_side_encryption" {
-    for_each = each.value.default_server_side_encryption != null ? [each.value.default_server_side_encryption] : []
-    content {
-      algorithm = default_server_side_encryption.value.algorithm
-      mode      = default_server_side_encryption.value.mode
-    }
-  }
-
-  dynamic "file_lock_configuration" {
-    for_each = each.value.file_lock_configuration != null ? [each.value.file_lock_configuration] : []
-    content {
-      is_file_lock_enabled = file_lock_configuration.value.is_file_lock_enabled
-
-      dynamic "default_retention" {
-        for_each = file_lock_configuration.value.default_retention != null ? [file_lock_configuration.value.default_retention] : []
-        content {
-          mode = default_retention.value.mode
-
-          dynamic "period" {
-            for_each = default_retention.value.period != null ? [default_retention.value.period] : []
-            content {
-              duration = period.value.duration
-              unit     = period.value.unit
-            }
-          }
-        }
-      }
-    }
-  }
-
   dynamic "lifecycle_rules" {
     for_each = each.value.lifecycle_rules != null ? each.value.lifecycle_rules : []
     content {
