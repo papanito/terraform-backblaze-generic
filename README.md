@@ -7,6 +7,7 @@ Terraform module to simplify [backblaze](https://www.backblaze.com/) setup of gr
 
 | Name | Version |
 |------|---------|
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.14 |
 | <a name="requirement_b2"></a> [b2](#requirement\_b2) | ~> 0.8 |
 
 ## Providers
